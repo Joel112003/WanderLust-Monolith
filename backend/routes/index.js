@@ -11,7 +11,6 @@ const registerRoutes = (app) => {
   app.use("/trust", require("./trust"));
   app.use("/api/cancellation", require("./cancellation"));
   app.use("/api/reports", require("./report"));
-  app.use("/api/alternative-bookings", require("./alternativeBooking"));
 };
 
 module.exports = { registerRoutes };

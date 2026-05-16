@@ -258,59 +258,7 @@ const bookingCancelledHtml = ({
     </table>
   `);
 
-// 5. Alternative Accommodation Suggestions
-const alternativeAccommodationHtml = ({
-  guestName,
-  originalListing,
-  alternatives,
-  alternativeBookingId,
-}) =>
-  wrap(`
-    <table width="100%" cellpadding="0" cellspacing="0">
-      ${accentBar("#3B82F6")}
-      ${bodyPad(`
-        <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#3B82F6;letter-spacing:0.08em;text-transform:uppercase;">Alternative Accommodation</p>
-        <h1 style="margin:0 0 16px;font-size:26px;font-weight:800;color:#0A0A08;line-height:1.2;">We found great alternatives for you!</h1>
-        <p style="margin:0 0 24px;font-size:15px;color:#6B6B60;line-height:1.7;">
-          Hi <strong>${guestName}</strong>, we've found similar properties near your original location that match your preferences.
-        </p>
 
-        ${alternatives
-          .slice(0, 3)
-          .map(
-            (alt) => `
-        <table width="100%" cellpadding="0" cellspacing="0" style="background:#FAFAF8;border-radius:12px;border:1px solid #EBEBЕ7;margin-bottom:16px;">
-          <tr><td style="padding:20px 24px;">
-            <p style="margin:0 0 8px;font-size:17px;font-weight:700;color:#0A0A08;">${
-              alt.title
-            }</p>
-            <p style="margin:0 0 4px;font-size:14px;color:#6B6B60;">📍 ${alt.location}</p>
-            <p style="margin:0 0 4px;font-size:14px;color:#6B6B60;">💰 ₹${
-              alt.price || alt.pricing?.finalPrice || 0
-            }/night</p>
-            <p style="margin:0 0 4px;font-size:14px;color:#6B6B60;">👥 ${
-              alt.guests
-            } guests • ${alt.bedrooms} bedrooms</p>
-            <p style="margin:0;font-size:14px;color:#16A34A;font-weight:600;">✨ ${
-              alt.similarityScore
-            }% match</p>
-          </td></tr>
-        </table>
-        `
-          )
-          .join("")}
-
-        <p style="margin:24px 0;font-size:15px;color:#6B6B60;line-height:1.7;">
-          Select your preferred option within 24 hours to confirm your alternative booking. Any price difference will be covered by us.
-        </p>
-        ${btn(
-          "Choose Your Alternative",
-          `${process.env.FRONTEND_URL}/booking/alternative/${alternativeBookingId}`,
-          "#3B82F6"
-        )}
-      `)}
-    </table>
-  `);
 
 const reportSubmittedHtml = ({
   reporterName,
@@ -372,62 +320,7 @@ const reportSubmittedHtml = ({
     </table>
   `);
 
-// 7. Alternative Booking Confirmed
-const alternativeBookingConfirmedHtml = ({
-  guestName,
-  confirmationNumber,
-  listingTitle,
-  checkIn,
-  checkOut,
-  totalAmount,
-  listingId,
-}) =>
-  wrap(`
-    <table width="100%" cellpadding="0" cellspacing="0">
-      ${accentBar("#16A34A")}
-      ${bodyPad(`
-        <div style="width:56px;height:56px;background:#F0FDF4;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
-          <span style="font-size:28px;">✅</span>
-        </div>
-        <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#16A34A;letter-spacing:0.08em;text-transform:uppercase;">Booking Confirmed</p>
-        <h1 style="margin:0 0 16px;font-size:26px;font-weight:800;color:#0A0A08;line-height:1.2;">Your alternative booking is confirmed!</h1>
-        <p style="margin:0 0 24px;font-size:15px;color:#6B6B60;line-height:1.7;">
-          Hi <strong>${guestName}</strong>, great news! Your new accommodation has been confirmed.
-        </p>
 
-        <table width="100%" cellpadding="0" cellspacing="0" style="background:#FAFAF8;border-radius:12px;border:1px solid #EBEBЕ7;margin-bottom:24px;">
-          <tr><td style="padding:20px 24px;">
-            <p style="margin:0 0 8px;font-size:13px;color:#A8A89E;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Booking Details</p>
-            <p style="margin:0 0 12px;font-size:17px;font-weight:700;color:#0A0A08;">${listingTitle}</p>
-            <p style="margin:0 0 4px;font-size:14px;color:#6B6B60;"><strong>Confirmation #:</strong> ${confirmationNumber}</p>
-            <p style="margin:0 0 4px;font-size:14px;color:#6B6B60;"><strong>Check-in:</strong> ${new Date(
-              checkIn
-            ).toLocaleDateString()}</p>
-            <p style="margin:0 0 4px;font-size:14px;color:#6B6B60;"><strong>Check-out:</strong> ${new Date(
-              checkOut
-            ).toLocaleDateString()}</p>
-            <p style="margin:0;font-size:16px;color:#0A0A08;font-weight:700;"><strong>Total:</strong> ₹${totalAmount.toLocaleString()}</p>
-          </td></tr>
-        </table>
-
-        <table width="100%" cellpadding="0" cellspacing="0" style="background:#DBEAFE;border-radius:12px;border:1px solid #93C5FD;margin-bottom:24px;">
-          <tr><td style="padding:20px 24px;">
-            <p style="margin:0;font-size:14px;color:#1E40AF;line-height:1.6;">
-              💝 Any price difference has been covered by Wanderlust as a courtesy for the inconvenience.
-            </p>
-          </td></tr>
-        </table>
-
-        <p style="margin:0;">
-          ${btn(
-            "View Booking Details",
-            `${process.env.FRONTEND_URL}/listings/${listingId}`,
-            "#16A34A"
-          )}
-        </p>
-      `)}
-    </table>
-  `);
 
 // ─── Send helpers for new features ────────────────────────────────────────────
 
@@ -447,21 +340,6 @@ exports.sendCancellationEmail = async (guestEmail, details) => {
   }
 };
 
-exports.sendAlternativeAccommodationEmail = async (guestEmail, details) => {
-  if (!transporter) return;
-
-  try {
-    await transporter.sendMail({
-      from: `"Wanderlust" <${process.env.GMAIL_USER}>`,
-      to: guestEmail,
-      subject: `We found great alternatives for your trip!`,
-      html: alternativeAccommodationHtml(details),
-    });
-    console.log(`📧 Alternative accommodation email sent to ${guestEmail}`);
-  } catch (err) {
-    console.error("Failed to send alternative accommodation email:", err.message);
-  }
-};
 
 exports.sendReportConfirmationEmail = async (reporterEmail, details) => {
   if (!transporter) return;
@@ -479,21 +357,3 @@ exports.sendReportConfirmationEmail = async (reporterEmail, details) => {
   }
 };
 
-exports.sendAlternativeBookingConfirmation = async (guestEmail, details) => {
-  if (!transporter) return;
-
-  try {
-    await transporter.sendMail({
-      from: `"Wanderlust" <${process.env.GMAIL_USER}>`,
-      to: guestEmail,
-      subject: `Booking Confirmed - ${details.confirmationNumber}`,
-      html: alternativeBookingConfirmedHtml(details),
-    });
-    console.log(`📧 Alternative booking confirmation sent to ${guestEmail}`);
-  } catch (err) {
-    console.error(
-      "Failed to send alternative booking confirmation:",
-      err.message
-    );
-  }
-};

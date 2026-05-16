@@ -249,7 +249,7 @@ router.get('/owner/listings', async (req, res, next) => {
 
 router.post('/:id/cancel-by-owner', async (req, res, next) => {
   try {
-    const { reason, autoRebook = true, notifications = { email: true, sms: false, push: false } } = req.body;
+    const { reason, notifications = { email: true, sms: false, push: false } } = req.body;
     const bookingId = req.params.id;
     const userId = req.user._id;
 
@@ -299,50 +299,6 @@ router.post('/:id/cancel-by-owner', async (req, res, next) => {
       relatedListing: booking.listing._id
     });
 
-    let rebookingResult = null;
-
-    if (autoRebook) {
-      try {
-        const rebookingHelper = require('../util/rebookingHelper');
-
-        const alternatives = await rebookingHelper.findAlternativeListings(booking._id);
-
-        rebookingResult = {
-          alternativesFound: alternatives.length,
-          autoRebooked: false
-        };
-
-        if (alternatives.length > 0) {
-
-          const AlternativeBooking = require('../models/AlternativeBooking');
-
-          const alternativeBooking = new AlternativeBooking({
-            originalBooking: booking._id,
-            suggestedListings: alternatives.map(alt => ({
-              listing: alt._id,
-              similarityScore: alt.similarityScore
-            })),
-            status: 'pending_user_response',
-            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
-          });
-
-          await alternativeBooking.save();
-
-          await notificationController.createNotification({
-            recipient: booking.user._id,
-            type: 'alternative_accommodation',
-            title: 'Alternative Accommodations Available',
-            message: `We found ${alternatives.length} similar listing${alternatives.length > 1 ? 's' : ''} for your cancelled booking. View alternatives now!`,
-            relatedBooking: booking._id
-          });
-
-          rebookingResult.alternativeBookingId = alternativeBooking._id;
-        }
-      } catch (rebookError) {
-        console.error('Error during auto-rebooking:', rebookError);
-
-      }
-    }
 
     try {
       const emailService = require('../services/emailService');
@@ -366,7 +322,6 @@ router.post('/:id/cancel-by-owner', async (req, res, next) => {
       success: true,
       message: 'Booking cancelled successfully',
       booking: booking,
-      rebookingResult: rebookingResult
     });
 
   } catch (error) {

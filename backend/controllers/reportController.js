@@ -1,15 +1,9 @@
 const Report = require("../models/Report");
 const Booking = require("../models/Booking");
 const Listing = require("../models/listing");
-const AlternativeBooking = require("../models/AlternativeBooking");
 const User = require("../models/user");
 const {
-  findAlternativeListings,
-  createAlternativeBooking,
-} = require("../util/rebookingHelper");
-const {
   sendReportConfirmationEmail,
-  sendAlternativeAccommodationEmail,
 } = require("../services/emailService");
 
 const SEVERITY_MAP = {
@@ -24,8 +18,7 @@ const SEVERITY_MAP = {
 
 exports.createReport = async (req, res) => {
   try {
-    const { bookingId, listingId, type, description, requestAutoRebook = true } =
-      req.body;
+    const { bookingId, listingId, type, description } = req.body;
 
     const booking = await Booking.findById(bookingId).populate("user");
     const listing = await Listing.findById(listingId);
@@ -80,43 +73,6 @@ exports.createReport = async (req, res) => {
       console.log(`⚠️ HIGH PRIORITY REPORT: ${type} - Ticket #${report.ticketNumber}`);
     }
 
-    let alternativeBooking = null;
-    if (
-      requestAutoRebook &&
-      (severity === "critical" || severity === "high") &&
-      booking.status === "confirmed"
-    ) {
-      try {
-        const alternatives = await findAlternativeListings(bookingId);
-
-        if (alternatives.length > 0) {
-          alternativeBooking = new AlternativeBooking({
-            originalBooking: bookingId,
-            suggestedListings: alternatives.slice(0, 3).map((alt) => ({
-              listing: alt._id,
-              similarityScore: alt.similarityScore,
-            })),
-            status: "pending_user_response",
-            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-          });
-
-          await alternativeBooking.save();
-
-          await sendAlternativeAccommodationEmail(req.user.email, {
-            guestName: req.user.username || req.user.email,
-            originalListing: listing.title,
-            alternatives,
-            alternativeBookingId: alternativeBooking._id,
-          });
-
-          report.autoRebookProcessed = true;
-          await report.save();
-        }
-      } catch (error) {
-        console.error("Error processing auto-rebook for report:", error);
-      }
-    }
-
     res.json({
       success: true,
       report: {
@@ -126,13 +82,6 @@ exports.createReport = async (req, res) => {
         status: report.status,
         estimatedResolution: new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
-      alternativeBooking: alternativeBooking
-        ? {
-            bookingId: alternativeBooking._id,
-            alternativesCount: alternativeBooking.suggestedListings.length,
-            status: "pending_confirmation",
-          }
-        : null,
     });
   } catch (error) {
     console.error("Error creating report:", error);

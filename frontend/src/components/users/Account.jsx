@@ -4,7 +4,6 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import BookingDetailModal from "./BookingDetailModal";
-import AlternativeBookingsModal from "../views/AlternativeBookingsModal";
 import { getAuthToken, authHeaders } from "../lib/userApi";
 
 const API_URL = import.meta.env.VITE_APP_API_URL || "http://localhost:8000";
@@ -2187,8 +2186,6 @@ const Account = () => {
   const [viewBooking, setViewBooking] = useState(null);
   const [blockListing, setBlockListing] = useState(null);
   const [sbOpen, setSbOpen] = useState(false);
-  const [alternatives, setAlternatives] = useState([]);
-  const [altModalOpen, setAltModalOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -2217,15 +2214,6 @@ const Account = () => {
           });
         }
       } catch {}
-      const getActiveAlternatives = (alts = []) => {
-        const now = new Date();
-        return alts.filter(
-          (alt) =>
-            alt.status === "pending_user_response" &&
-            (!alt.expiresAt || new Date(alt.expiresAt) > now),
-        );
-      };
-
       await Promise.allSettled([
         axios
           .get(`${API_URL}/listings/user`, { headers: authH() })
@@ -2243,61 +2231,10 @@ const Account = () => {
           .then((r) =>
             setWishlist(r.data.data || (Array.isArray(r.data) ? r.data : [])),
           ),
-        axios
-          .get(`${API_URL}/api/alternative-bookings`, { headers: authH() })
-          .then((r) => {
-            const alts = r.data?.data || [];
-
-            const pendingAlts = getActiveAlternatives(alts);
-            setAlternatives(pendingAlts);
-            if (pendingAlts.length > 0) {
-
-              setAltModalOpen(true);
-              toast("You have alternative accommodations available!", {
-                icon: "🏠",
-              });
-            }
-          })
-          .catch((err) => console.error("Error fetching alternatives:", err)),
       ]);
       setLoading(false);
     })();
   }, []);
-
-  useEffect(() => {
-    const checkForNewAlternatives = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/api/alternative-bookings`, {
-          headers: authH()
-        });
-        const alts = response.data?.data || [];
-        const now = new Date();
-        const pendingAlts = alts.filter(
-          (alt) =>
-            alt.status === "pending_user_response" &&
-            (!alt.expiresAt || new Date(alt.expiresAt) > now)
-        );
-
-        if (pendingAlts.length > alternatives.length && pendingAlts.length > 0) {
-          setAlternatives(pendingAlts);
-          setAltModalOpen(true);
-          toast("New alternative accommodations available!", {
-            icon: "🏠",
-            duration: 5000,
-          });
-        } else if (pendingAlts.length !== alternatives.length) {
-
-          setAlternatives(pendingAlts);
-        }
-      } catch (err) {
-        console.error("Error checking for alternatives:", err);
-      }
-    };
-
-    const intervalId = setInterval(checkForNewAlternatives, 120000);
-
-    return () => clearInterval(intervalId);
-  }, [alternatives.length]);
 
   const saveProfile = async (e) => {
     e.preventDefault();
@@ -2846,35 +2783,6 @@ const Account = () => {
           onClose={() => setViewBooking(null)}
         />
       )}
-<AlternativeBookingsModal
-        isOpen={altModalOpen}
-        onClose={() => {
-          setAltModalOpen(false);
-        }}
-        alternatives={alternatives}
-        onAccept={(data) => {
-
-          axios
-            .get(`${API_URL}/bookings/my-bookings`, { headers: authH() })
-            .then((r) => setBookings(Array.isArray(r.data) ? r.data : []));
-
-          axios
-            .get(`${API_URL}/api/alternative-bookings`, { headers: authH() })
-            .then((r) => {
-              const all = r.data?.data || [];
-              const now = new Date();
-              const active = all.filter(
-                (alt) =>
-                  alt.status === "pending_user_response" &&
-                  (!alt.expiresAt || new Date(alt.expiresAt) > now)
-              );
-              setAlternatives(active);
-            })
-            .catch(() => {});
-
-          setAltModalOpen(false);
-        }}
-      />
     </div>
   );
 };

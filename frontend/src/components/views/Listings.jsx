@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
+import axios from "axios";
 import HeroSearch from "./HeroSearch";
 import AdvancedFilters from "./AdvancedFilters";
 
@@ -136,15 +137,16 @@ function Listings() {
 
   const dismissError = useCallback(() => setError(null), []);
 
+  const API_URL = import.meta.env.VITE_APP_API_URL || "http://localhost:8000";
+
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_APP_API_URL}/listings`);
-        if (!res.ok) throw new Error(`Server error (${res.status})`);
+        const res = await axios.get(`${API_URL}/listings`);
+        const result = res.data;
 
-        const result = await res.json();
         if (!result.success || !Array.isArray(result.data))
           throw new Error("Unexpected response format.");
 
@@ -154,7 +156,8 @@ function Listings() {
           setFilteredListings(normalized);
         }
       } catch (err) {
-        if (!cancelled) setError(err.message);
+        if (!cancelled)
+          setError(err.response?.data?.message || err.message || "Failed to load listings.");
       } finally {
         if (!cancelled) setLoading(false);
       }

@@ -18,7 +18,6 @@ const CancelListingModal = ({
   const [cancelType, setCancelType] = useState('permanent');
   const [cancelling, setCancelling] = useState(false);
   const [sendNotification, setSendNotification] = useState(true);
-  const [autoRebook, setAutoRebook] = useState(true);
 
   const hasLastMinuteBookings = affectedBookings.some(booking => {
     const checkInDate = new Date(booking.checkIn);
@@ -61,7 +60,6 @@ const CancelListingModal = ({
           reason: reason.trim(),
           cancelType,
           sendNotification,
-          autoRebook: autoRebook && hasLastMinuteBookings,
           affectedBookingIds: affectedBookings.map(b => b._id)
         },
         {
@@ -70,11 +68,7 @@ const CancelListingModal = ({
       );
 
       if (response.data.success) {
-        toast.success(
-          hasLastMinuteBookings && autoRebook
-            ? 'Listing cancelled. Alternative accommodations are being arranged for affected guests.'
-            : 'Listing cancelled successfully. Guests have been notified.'
-        );
+        toast.success('Listing cancelled successfully. Guests have been notified.');
 
         onCancelSuccess?.(response.data.data);
         onClose();
@@ -225,23 +219,9 @@ const CancelListingModal = ({
                     className="h-4 w-4"
                   />
                   <span className="text-sm">
-                    Send email & SMS notifications to affected guests
+                    Send email &amp; SMS notifications to affected guests
                   </span>
                 </label>
-
-                {hasLastMinuteBookings && (
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={autoRebook}
-                      onChange={(e) => setAutoRebook(e.target.checked)}
-                      className="h-4 w-4"
-                    />
-                    <span className="text-sm">
-                      Automatically find alternative listings for last-minute bookings
-                    </span>
-                  </label>
-                )}
               </div>
             )}
             <div className="flex gap-3">

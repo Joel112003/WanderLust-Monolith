@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import CancelBookingModal from "./CancelBookingModal";
-import AlternativeAccommodationModal from "./AlternativeAccommodationModal";
 
 const API_URL = import.meta.env.VITE_APP_API_URL || "http://localhost:8000";
 

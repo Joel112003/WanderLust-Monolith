@@ -1,16 +1,9 @@
 const Cancellation = require("../models/Cancellation");
 const Booking = require("../models/Booking");
 const Listing = require("../models/listing");
-const AlternativeBooking = require("../models/AlternativeBooking");
 const User = require("../models/user");
 const {
-  findAlternativeListings,
-  createAlternativeBooking,
-  daysUntilCheckIn,
-} = require("../util/rebookingHelper");
-const {
   sendCancellationEmail,
-  sendAlternativeAccommodationEmail,
 } = require("../services/emailService");
 
 exports.cancelListing = async (req, res) => {
@@ -21,7 +14,6 @@ exports.cancelListing = async (req, res) => {
       cancelType,
       startDate,
       endDate,
-      autoRebook = true,
       notifications = { email: true, sms: false, push: false },
     } = req.body;
 
@@ -62,17 +54,17 @@ exports.cancelListing = async (req, res) => {
       startDate: cancelType === "temporary" ? startDate : undefined,
       endDate: cancelType === "temporary" ? endDate : undefined,
       affectedBookings: affectedBookings.map((b) => b._id),
-      autoRebookEnabled: autoRebook,
       notificationsSent: notifications,
     });
 
     await cancellation.save();
 
     const cancelledBookings = [];
-    const rebookingResults = [];
 
     for (const booking of affectedBookings) {
-      const daysUntil = daysUntilCheckIn(booking.checkIn);
+      const daysUntil = Math.ceil(
+        (new Date(booking.checkIn) - new Date()) / (1000 * 60 * 60 * 24)
+      );
       const isLastMinute = daysUntil <= 7;
 
       booking.status = "cancelled_by_owner";
@@ -87,7 +79,6 @@ exports.cancelListing = async (req, res) => {
         checkIn: booking.checkIn,
         checkOut: booking.checkOut,
         isLastMinute,
-        alternativeFound: false,
       });
 
       if (notifications.email) {
@@ -100,45 +91,6 @@ exports.cancelListing = async (req, res) => {
           refundAmount: booking.totalAmount,
           isLastMinute,
         });
-      }
-
-      if (autoRebook && isLastMinute) {
-        try {
-          const alternatives = await findAlternativeListings(booking._id);
-
-          if (alternatives.length > 0) {
-
-            const alternativeBooking = new AlternativeBooking({
-              originalBooking: booking._id,
-              suggestedListings: alternatives.map((alt) => ({
-                listing: alt._id,
-                similarityScore: alt.similarityScore,
-              })),
-              status: "pending_user_response",
-              expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-            });
-
-            await alternativeBooking.save();
-
-            await sendAlternativeAccommodationEmail(booking.user.email, {
-              guestName: booking.user.username || booking.user.email,
-              originalListing: listing.title,
-              alternatives,
-              alternativeBookingId: alternativeBooking._id,
-            });
-
-            cancelledBookings[cancelledBookings.length - 1].alternativeFound = true;
-
-            rebookingResults.push({
-              originalBookingId: booking._id,
-              alternativeBookingId: alternativeBooking._id,
-              alternativesCount: alternatives.length,
-              status: "pending_user_response",
-            });
-          }
-        } catch (error) {
-          console.error("Error processing auto-rebook:", error);
-        }
       }
     }
 
@@ -162,7 +114,6 @@ exports.cancelListing = async (req, res) => {
         affectedBookingsCount: affectedBookings.length,
       },
       cancelledBookings,
-      rebookingResults,
     });
   } catch (error) {
     console.error("Error cancelling listing:", error);
