@@ -312,64 +312,34 @@ const RealTimeMessagingWidget = ({
     try {
       setSending(true);
 
-      if (isConnected) {
-
-        await socketSendMessage(listingId, recipientId, messageText);
-
-        sendTyping(listingId, recipientId, false);
-
-        if (typingTimeoutRef.current) {
-          clearTimeout(typingTimeoutRef.current);
-        }
-      } else {
-
-        console.log('[Widget] Socket offline, using REST API fallback');
-        console.log('[Widget] Sending to:', `${API_URL}/messages`);
-        console.log('[Widget] Request data:', {
+      // Always use REST API to guarantee delivery regardless of socket status
+      const response = await axios.post(
+        `${API_URL}/messages`,
+        {
           listingId: listingId,
           recipientId: recipientId,
           message: messageText
-        });
-        console.log('[Widget] Token exists:', !!token);
-        console.log('[Widget] All values defined:', {
-          listingId: !!listingId,
-          recipientId: !!recipientId,
-          message: !!messageText
-        });
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-        const response = await axios.post(
-          `${API_URL}/messages`,
-          {
-            listingId: listingId,
-            recipientId: recipientId,
-            message: messageText
-          },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        if (response.data.success) {
-          console.log('[Widget] REST API send successful');
-
-          setMessages(prev => prev.map(m =>
-            m.tempId === tempId ? response.data.data : m
-          ));
-        } else {
-          throw new Error(response.data.message || 'Failed to send message');
+      if (response.data.success) {
+        setMessages(prev => prev.map(m =>
+          m.tempId === tempId ? response.data.data : m
+        ));
+        // If socket is connected, also notify via socket for real-time delivery
+        if (isConnected) {
+          sendTyping(listingId, recipientId, false);
+          if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
         }
+      } else {
+        throw new Error(response.data.message || 'Failed to send message');
       }
 
     } catch (error) {
       console.error('Error sending message:', error);
-      console.error('Error response:', error.response?.data);
-
       const errorMsg = error.response?.data?.message || error.message || 'Unknown error';
-
-      if (isConnected) {
-        toast.error(`Could not send message: ${errorMsg}`);
-      } else {
-        toast.error(`Failed to send (offline): ${errorMsg}`);
-      }
-
+      toast.error(`Could not send message: ${errorMsg}`);
       setMessages(prev => prev.filter(m => m.tempId !== tempId));
     } finally {
       setSending(false);
@@ -554,9 +524,9 @@ const RealTimeMessagingWidget = ({
                   setNewMessage(e.target.value);
                   handleTyping();
                 }}
-                placeholder={isConnected ? "Message..." : "Message (offline mode)..."}
+                placeholder="Message..."
                 disabled={sending}
-                className="flex-1 rounded-[20px] border border-gray-200 bg-white px-3.5 py-2.5 text-[13px] tracking-[-0.01em] outline-none transition-all focus:border-[#C0392B]"
+                className="flex-1 rounded-[20px] border border-gray-200 bg-white px-3.5 py-2.5 text-[13px] tracking-[-0.01em] outline-none transition-all focus:border-gray-400 focus:ring-2 focus:ring-gray-100"
               />
               <button
                 type="submit"

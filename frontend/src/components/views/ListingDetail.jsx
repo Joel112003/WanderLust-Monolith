@@ -184,19 +184,19 @@ const DateField = ({ label, value, onChange, disabledDays, minDate, align = "sta
             transition={{ duration: 0.18 }}
           >
             {(existingBookings.length > 0 || ownerBlockedDates.length > 0) && (
-              <div className="rounded-t-lg border-b border-red-200 bg-red-50 px-3.5 py-2.5 text-xs">
-                <div className="mb-1.5 flex items-center gap-1.5 font-bold text-red-600">
-                  <span className="text-base">🔴</span> Unavailable Date Ranges:
+              <div className="rounded-t-lg border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+                <div className="mb-1.5 flex items-center gap-1.5 font-bold text-slate-700">
+                  <span className="text-base">📅</span> Unavailable Date Ranges:
                 </div>
                 {existingBookings.map((booking, idx) => (
-                  <div key={`booking-${idx}`} className="flex items-center gap-1.5 py-1 text-[11.5px] font-semibold text-red-800">
-                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] text-white">BOOKED</span>
+                  <div key={`booking-${idx}`} className="flex items-center gap-1.5 py-1 text-[11.5px] font-semibold text-slate-700">
+                    <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] text-white">BOOKED</span>
                     <span>{format(new Date(booking.checkIn), "d MMM")} → {format(new Date(booking.checkOut), "d MMM yyyy")}</span>
                   </div>
                 ))}
                 {ownerBlockedDates.map((range, idx) => (
-                  <div key={`blocked-${idx}`} className="flex items-center gap-1.5 py-1 text-[11.5px] font-semibold text-red-800">
-                    <span className="rounded bg-orange-600 px-1.5 py-0.5 text-[10px] text-white">BLOCKED</span>
+                  <div key={`blocked-${idx}`} className="flex items-center gap-1.5 py-1 text-[11.5px] font-semibold text-slate-700">
+                    <span className="rounded bg-amber-600 px-1.5 py-0.5 text-[10px] text-white">BLOCKED</span>
                     <span>{format(new Date(range.from), "d MMM")} → {format(new Date(range.to), "d MMM yyyy")}</span>
                   </div>
                 ))}
@@ -215,6 +215,16 @@ const DateField = ({ label, value, onChange, disabledDays, minDate, align = "sta
               }}
               showOutsideDays
               fixedWeeks
+              classNames={{
+                caption_label:    "text-zinc-900 text-sm font-semibold",
+                nav_button:       "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition-colors",
+                day:              "text-zinc-800 text-[13px] rounded-full hover:bg-zinc-100 transition-colors",
+                day_today:        "font-bold text-zinc-700 border border-zinc-400 rounded-full bg-transparent",
+                day_outside:      "opacity-30 text-zinc-400",
+                day_disabled:     "text-zinc-300 opacity-50 cursor-not-allowed",
+                day_selected:     "!bg-zinc-900 !text-white rounded-full font-bold",
+                head_cell:        "text-zinc-400 text-[11px] font-medium uppercase",
+              }}
               modifiersStyles={{
                 selected: {
                   backgroundColor: "#111827",

@@ -57,15 +57,11 @@ export const useSocket = () => {
 
     socket.on('connect_error', (error) => {
       isConnecting = false;
-      console.error('[Socket] ❌ Connection error:', error.message);
-      console.error('[Socket] Error details:', {
-        type: error.type,
-        description: error.description,
-        context: error.context
-      });
-      console.error('[Socket] Reconnect attempt:', reconnectAttempts.current + 1, '/', maxReconnectAttempts);
       setIsConnected(false);
       reconnectAttempts.current++;
+      if (reconnectAttempts.current <= maxReconnectAttempts) {
+        console.warn(`[Socket] Connection failed (attempt ${reconnectAttempts.current}/${maxReconnectAttempts}):`, error.message);
+      }
     });
 
     socket.on('disconnect', (reason) => {

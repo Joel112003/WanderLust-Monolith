@@ -1065,7 +1065,8 @@ export default function CreateListing() {
         JSON.stringify(data.unavailableDates),
       );
 
-      const response = await fetch("http://localhost:8000/listings", {
+      const API_URL = import.meta.env.VITE_APP_API_URL || 'http://localhost:8000';
+      const response = await fetch(`${API_URL}/listings`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
