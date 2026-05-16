@@ -1,11 +1,3 @@
-/**
- * api/index.js
- * Single barrel export for all API modules.
- *
- * Usage:
- *   import { listingsApi, messagesApi } from '../api';
- *   const { data } = await listingsApi.getAll();
- */
 export { listingsApi }      from './listingsApi';
 export { authApi }          from './authApi';
 export { bookingsApi }      from './bookingsApi';

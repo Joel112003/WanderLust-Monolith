@@ -27,7 +27,7 @@ const ReviewCard = ({ review, onApprove, onDelete, index }) => (
   <div
     className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3.5 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 motion-safe:animate-fade-in ${CARD_DELAY_CLASSES[index % CARD_DELAY_CLASSES.length]}`}
   >
-    {/* Header */}
+    {}
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-sm font-bold text-red-600 flex-shrink-0 shadow-sm">
@@ -50,7 +50,7 @@ const ReviewCard = ({ review, onApprove, onDelete, index }) => (
 
     <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">{review.comment}</p>
 
-    {/* Footer */}
+    {}
     <div className="flex items-center justify-between pt-3 border-t border-gray-50">
       <p className="text-[11px] text-gray-400 font-medium">
         {new Date(review.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -132,7 +132,7 @@ const ReviewList = () => {
 
   return (
       <div className="space-y-5 max-w-7xl mx-auto">
-        {/* Header */}
+        {}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">Reviews Management</h2>
@@ -153,7 +153,7 @@ const ReviewList = () => {
           </div>
         </div>
 
-        {/* Filters */}
+        {}
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -167,7 +167,7 @@ const ReviewList = () => {
           />
         </div>
 
-        {/* Cards */}
+        {}
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <Search size={28} className="text-gray-200" />

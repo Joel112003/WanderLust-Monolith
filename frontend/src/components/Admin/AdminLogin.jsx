@@ -104,16 +104,15 @@ const AdminLogin = () => {
       `}</style>
 
       <div className="wl-login relative min-h-screen bg-[#f7f7f8] flex items-center justify-center p-6 md:p-10">
-       
+
         <div className="absolute inset-0 dot-pattern pointer-events-none" />
         <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-red-50 blur-[120px] opacity-60 pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-5xl grid gap-6 lg:grid-cols-[1.15fr_0.85fr] items-stretch">
 
-      
           <section className="login-left rounded-3xl border border-gray-200 bg-white p-8 shadow-[0_8px_40px_rgba(0,0,0,0.08)] md:p-10 flex flex-col justify-between">
             <div>
-            
+
               <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-red-600">
                 <ShieldCheck size={12} />
                 Secure Admin Console
@@ -129,7 +128,6 @@ const AdminLogin = () => {
               </p>
             </div>
 
-          
             <div className="mt-10 grid grid-cols-2 gap-3">
               {[
                 { label: 'Live moderation', value: '24/7', sub: 'Quality and safety in check' },
@@ -144,9 +142,8 @@ const AdminLogin = () => {
             </div>
           </section>
 
-        
           <section className="login-panel rounded-3xl border border-gray-200 bg-white p-7 shadow-[0_8px_40px_rgba(0,0,0,0.07)] md:p-9 flex flex-col">
-          
+
             <div className="flex items-center justify-between mb-7">
               <div className="flex items-center gap-3">
                 <div className="logo-spin flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 shadow-lg shadow-red-200/60">

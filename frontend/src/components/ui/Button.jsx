@@ -1,12 +1,3 @@
-/**
- * components/ui/Button.jsx
- * Reusable button with variants matching WanderLust design system.
- * Replaces the repeated inline <button> patterns across 15+ components.
- *
- * Usage:
- *   <Button variant="primary" onClick={...}>Pay Now</Button>
- *   <Button variant="ghost" size="sm" loading>Saving...</Button>
- */
 import { Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -27,31 +18,11 @@ const SIZES = {
   lg: 'px-6 py-3.5 text-base rounded-2xl',
 };
 
-/**
- * @param {object} props
- * @param {'primary'|'secondary'|'outline'|'ghost'|'danger'|'success'|'amber'} [props.variant='primary']
- * @param {'xs'|'sm'|'md'|'lg'} [props.size='md']
- * @param {boolean} [props.loading=false]
- * @param {boolean} [props.fullWidth=false]
- * @param {string} [props.className]
- * @param {React.ReactNode} props.children
- */
-const Button = ({
-  variant = 'primary',
-  size = 'md',
-  loading = false,
-  fullWidth = false,
-  className,
-  children,
-  disabled,
-  ...props
-}) => (
+const Button = ({ variant = 'primary', size = 'md', loading = false, fullWidth = false, className, children, disabled, ...props }) => (
   <button
     disabled={disabled || loading}
     className={cn(
-      'inline-flex items-center justify-center gap-2 font-semibold',
-      'transition-all duration-150 active:scale-[0.98]',
-      'disabled:cursor-not-allowed disabled:opacity-60',
+      'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60',
       VARIANTS[variant],
       SIZES[size],
       fullWidth && 'w-full',

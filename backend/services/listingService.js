@@ -1,15 +1,8 @@
-/**
- * services/listingService.js
- * All Listing database queries live here.
- * Controllers call these functions — no raw DB queries in controllers.
- */
 const mongoose = require('mongoose');
 const cloudinary = require('cloudinary').v2;
 const Listing = require('../models/listing');
 const Review  = require('../models/review');
 const { geocodeLocation } = require('../common/utils/geocode');
-
-// ─── Queries ────────────────────────────────────────────────────────────────
 
 const getAllApproved = () =>
   Listing.find({ status: 'approved' }).sort({ createdAt: -1 }).lean();
@@ -38,22 +31,12 @@ const searchApproved = (destination) => {
 };
 
 const incrementView = (id, clientIP) =>
-  Listing.findByIdAndUpdate(id, {
-    $inc: { views: 1 },
-    $push: { uniqueViews: clientIP },
-  });
+  Listing.findByIdAndUpdate(id, { $inc: { views: 1 }, $push: { uniqueViews: clientIP } });
 
-const isUniqueViewer = (listing, clientIP) =>
-  !listing.uniqueViews.includes(clientIP);
-
-// ─── Mutations ──────────────────────────────────────────────────────────────
+const isUniqueViewer = (listing, clientIP) => !listing.uniqueViews.includes(clientIP);
 
 const create = async ({ body, file, userId }) => {
-  const {
-    title, description, price, country, location, category,
-    guests, bedrooms, beds, baths, longitude, latitude,
-    pricing, unavailableDates,
-  } = body;
+  const { title, description, price, country, location, category, guests, bedrooms, beds, baths, longitude, latitude, pricing, unavailableDates } = body;
 
   let geometry = null;
   if (longitude && latitude) {
@@ -66,10 +49,7 @@ const create = async ({ body, file, userId }) => {
   const listing = new Listing({
     title, description, price: Number(price), country, location, category,
     guests: Number(guests), bedrooms: Number(bedrooms), beds: Number(beds), baths: Number(baths),
-    pricing: pricing ? JSON.parse(pricing) : {
-      basePrice: Number(price), finalPrice: Number(price),
-      platformFee: 0, taxAmount: 0, cleaningFee: 0, isAllInclusive: true,
-    },
+    pricing: pricing ? JSON.parse(pricing) : { basePrice: Number(price), finalPrice: Number(price), platformFee: 0, taxAmount: 0, cleaningFee: 0, isAllInclusive: true },
     unavailableDates: JSON.parse(unavailableDates || '[]'),
     image: { url: file.path, filename: file.filename },
     owner: userId,
@@ -96,7 +76,7 @@ const remove = async (id, userId, isAdmin) => {
 
     if (listing.image?.filename) {
       try { await cloudinary.uploader.destroy(listing.image.filename, { resource_type: 'image', invalidate: true }); }
-      catch { /* non-fatal */ }
+      catch { }
     }
 
     if (listing.reviews?.length > 0)
@@ -113,15 +93,4 @@ const remove = async (id, userId, isAdmin) => {
   }
 };
 
-module.exports = {
-  getAllApproved,
-  getById,
-  getForEdit,
-  getByOwner,
-  searchApproved,
-  incrementView,
-  isUniqueViewer,
-  create,
-  update,
-  remove,
-};
+module.exports = { getAllApproved, getById, getForEdit, getByOwner, searchApproved, incrementView, isUniqueViewer, create, update, remove };

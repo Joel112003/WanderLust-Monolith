@@ -4,7 +4,6 @@ import env from '../../config/env';
 
 const API_URL = env.API_URL;
 
-
 let socket = null;
 let isConnecting = false;
 

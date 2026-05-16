@@ -155,7 +155,7 @@ const Review = ({ listingId, onReviewSubmit }) => {
         });
         setUser(d.user || d);
       } catch {
-        // ignore
+
       }
     })();
   }, [token]);

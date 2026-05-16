@@ -14,19 +14,15 @@ const { registerRoutes } = require("./routes");
 
 const app = express();
 
-// ─── CORS ──────────────────────────────────────────────────────────────────
 app.use(cors(corsOptions));
 app.options("*", cors(corsOptions));
 
-// ─── MongoDB ───────────────────────────────────────────────────────────────
 connectDatabase();
 
-// ─── Core Middleware ───────────────────────────────────────────────────────
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
 
-// ─── Session ───────────────────────────────────────────────────────────────
 app.use(session({
   secret: process.env.JWT_SECRET || "fallback-secret",
   resave: false,
@@ -36,31 +32,26 @@ app.use(session({
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    maxAge: 1000 * 60 * 60 * 24 * 7,
   },
 }));
 
 app.use(passport.initialize());
 app.use(passport.session());
 
-// ─── Routes ────────────────────────────────────────────────────────────────
 registerRoutes(app);
 
-// ─── Health Check ──────────────────────────────────────────────────────────
 app.get("/health", (req, res) => res.json({ status: "ok", env: process.env.NODE_ENV }));
 
-// ─── 404 ───────────────────────────────────────────────────────────────────
 app.use((req, res) => {
   res.status(404).json({ error: `${req.method} ${req.path} not found` });
 });
 
-// ─── Error Handler ─────────────────────────────────────────────────────────
 app.use((err, req, res, next) => {
   console.error("❌", err.message);
   res.status(err.status || 500).json({ error: err.message || "Server error" });
 });
 
-// ─── Socket.IO ─────────────────────────────────────────────────────────────
 const server = http.createServer(app);
 
 const io = new Server(server, {
@@ -72,7 +63,6 @@ const io = new Server(server, {
 initializeMessageSocket(io);
 app.set("io", io);
 
-// ─── Start ─────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 8000;
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);

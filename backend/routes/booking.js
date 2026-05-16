@@ -299,7 +299,6 @@ router.post('/:id/cancel-by-owner', async (req, res, next) => {
       relatedListing: booking.listing._id
     });
 
-
     try {
       const emailService = require('../services/emailService');
       if (notifications.email && emailService.sendCancellationNotification) {

@@ -2648,7 +2648,6 @@ const Account = () => {
 {section === "bookings" && user && (
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
 
-
               {[
                 { l: "Bookings", v: bookings.length },
                 { l: "Listings", v: listings.length },

@@ -1,13 +1,3 @@
-/**
- * components/ui/Badge.jsx
- * Status and category badge.
- * Replaces repeated inline span patterns for booking/listing statuses.
- *
- * Usage:
- *   <Badge variant="success">Confirmed</Badge>
- *   <Badge variant="pending">Pending</Badge>
- *   <Badge status="approved" />  ← auto-maps status string to variant
- */
 import { cn } from '../../utils/cn';
 
 const VARIANTS = {
@@ -32,14 +22,11 @@ const STATUS_MAP = {
 const Badge = ({ variant, status, children, className }) => {
   const resolvedVariant = variant || STATUS_MAP[status] || 'neutral';
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5',
-        'text-[11px] font-semibold uppercase tracking-wide',
-        VARIANTS[resolvedVariant],
-        className,
-      )}
-    >
+    <span className={cn(
+      'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide',
+      VARIANTS[resolvedVariant],
+      className,
+    )}>
       {children || status}
     </span>
   );

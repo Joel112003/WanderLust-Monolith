@@ -76,7 +76,7 @@ const UserList = () => {
 
   return (
       <div className="space-y-5 max-w-7xl mx-auto">
-        {/* Header */}
+        {}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">User Management</h2>
@@ -97,7 +97,7 @@ const UserList = () => {
           </div>
         </div>
 
-        {/* Filters */}
+        {}
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -118,7 +118,7 @@ const UserList = () => {
           </button>
         </div>
 
-        {/* Table */}
+        {}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 gap-3">

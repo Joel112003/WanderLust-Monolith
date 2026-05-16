@@ -160,32 +160,32 @@ exports.authenticateAdmin = async (req, res, next) => {
 exports.adminAuth = async (req, res, next) => {
   try {
 
-      const token = req.header('x-auth-token') || req.header('Authorization')?.replace('Bearer ', '');
+    const token = req.header('x-auth-token') || req.header('Authorization')?.replace('Bearer ', '');
 
-      if (!token) {
-          return res.status(401).json({ message: 'No token, authorization denied' });
-      }
+    if (!token) {
+      return res.status(401).json({ message: 'No token, authorization denied' });
+    }
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      const user = await User.findOne({
-          _id: decoded.id,
-          isAdmin: true
-      });
+    const user = await User.findOne({
+      _id: decoded.id,
+      isAdmin: true
+    });
 
-      if (!user) {
-          return res.status(403).json({ message: 'Admin access required' });
-      }
+    if (!user) {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
 
-      req.user = user;
-      req.token = token;
-      next();
+    req.user = user;
+    req.token = token;
+    next();
   } catch (error) {
-      res.status(401).json({ message: 'Invalid token, authorization denied' });
+    res.status(401).json({ message: 'Invalid token, authorization denied' });
   }
 };
 
- exports.verifyToken = async (req, res, next) => {
+exports.verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {

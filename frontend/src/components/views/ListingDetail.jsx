@@ -21,7 +21,6 @@ import env from '../../config/env';
 
 const API_URL = env.API_URL;
 
-
 const HIGHLIGHTS = [
   { icon: Briefcase,     title: "Dedicated workspace", desc: "Private room with fast wifi for focused work" },
   { icon: CalendarCheck, title: "Self check-in",       desc: "Easy access with smart lock entry" },
@@ -399,7 +398,6 @@ const ListingDetail = () => {
   const [blockFrom,        setBlockFrom]        = useState(null);
   const [blockTo,          setBlockTo]          = useState(null);
   const [savingBlock,      setSavingBlock]      = useState(false);
-
 
   useEffect(() => {
     if (!id || !/^[0-9a-fA-F]{24}$/.test(id)) {

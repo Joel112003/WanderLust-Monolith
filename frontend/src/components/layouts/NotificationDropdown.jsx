@@ -66,13 +66,12 @@ const NotificationDropdown = () => {
 
       const data = response.data.data || (Array.isArray(response.data) ? response.data : []);
       const notificationList = Array.isArray(data) ? data : [];
-      
+
       setNotifications(notificationList.slice(0, 10));
-      
-      // Correctly count only unread notifications
+
       const unreadNotifications = notificationList.filter(n => n.isRead === false);
       setUnreadCount(unreadNotifications.length);
-      
+
       console.log('[Notifications] Fetched:', notificationList.length, 'Total unread:', unreadNotifications.length);
     } catch (err) {
       console.error("Error fetching notifications:", err);

@@ -122,7 +122,6 @@ const DATE_RANGE_OPTIONS = [
   { value: "all", label: "All Time" },
 ];
 
-/* ── Stat Card ── */
 const StatCard = ({ dataKey, value, index }) => {
   const meta = CARD_META[dataKey];
   const Icon = meta.icon;
@@ -135,9 +134,9 @@ const StatCard = ({ dataKey, value, index }) => {
       className={`group block transition-all duration-300 motion-safe:animate-fade-in ${CARD_DELAY_CLASSES[index] || "delay-0"}`}
     >
       <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-gray-200/60">
-        {/* Accent strip */}
+        {}
         <div className={`absolute left-0 top-0 h-full w-1 rounded-l-2xl ${meta.stripClass}`} />
-        {/* Glow */}
+        {}
         <div className={`absolute -right-4 -top-4 h-24 w-24 rounded-full blur-2xl opacity-20 ${meta.glowClass}`} />
 
         <div className="relative flex items-start justify-between gap-4">
@@ -166,7 +165,6 @@ const StatCard = ({ dataKey, value, index }) => {
   );
 };
 
-/* ── Tooltip ── */
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -194,7 +192,6 @@ const CustomTooltip = ({ active, payload, label }) => {
   );
 };
 
-/* ── Activity List ── */
 const ActivityList = ({ title, icon: Icon, items, type, link, emptyText }) => (
   <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
     <div className="flex items-center justify-between border-b border-gray-50 px-5 py-4">
@@ -250,7 +247,6 @@ const ActivityList = ({ title, icon: Icon, items, type, link, emptyText }) => (
   </div>
 );
 
-
 const LoadingSkeleton = () => (
   <div className="mx-auto max-w-7xl space-y-6 animate-pulse">
     <div className="h-28 rounded-3xl bg-gray-100" />
@@ -262,7 +258,6 @@ const LoadingSkeleton = () => (
     <div className="h-80 rounded-2xl bg-gray-100" />
   </div>
 );
-
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -340,7 +335,7 @@ const Dashboard = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      
+
         <section className="rounded-2xl border border-red-100 bg-red-600 px-6 py-6 shadow-xl shadow-red-200/40 motion-safe:animate-fade-in">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -393,7 +388,7 @@ const Dashboard = () => {
           ))}
         </section>
 
-        {/* Quick actions */}
+        {}
         <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {quickActions.map(
             ({ label, hint, icon: Icon, iconWrapClass, link }, i) => (
@@ -422,7 +417,6 @@ const Dashboard = () => {
           )}
         </section>
 
-       
         <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <div>
@@ -496,7 +490,6 @@ const Dashboard = () => {
           </div>
         </section>
 
-      
         <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <ActivityList
             title="Recent Users"

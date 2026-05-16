@@ -1,18 +1,8 @@
-
 export const formatINR = (n) =>
-  (n ?? 0).toLocaleString('en-IN', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  });
-
+  (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
 export const formatUSD = (amount) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-  }).format(amount);
-
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(amount);
 
 export const formatRelativeTime = (date) => {
   const now = new Date();
@@ -33,10 +23,8 @@ export const formatRelativeTime = (date) => {
   });
 };
 
-
 export const formatDate = (date, options = { month: 'long', day: 'numeric', year: 'numeric' }) =>
   new Date(date).toLocaleDateString('en-US', options);
-
 
 export const truncate = (text, maxLength = 100) =>
   text?.length > maxLength ? `${text.slice(0, maxLength)}...` : text ?? '';

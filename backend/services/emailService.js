@@ -258,8 +258,6 @@ const bookingCancelledHtml = ({
     </table>
   `);
 
-
-
 const reportSubmittedHtml = ({
   reporterName,
   ticketNumber,
@@ -320,10 +318,6 @@ const reportSubmittedHtml = ({
     </table>
   `);
 
-
-
-// ─── Send helpers for new features ────────────────────────────────────────────
-
 exports.sendCancellationEmail = async (guestEmail, details) => {
   if (!transporter) return;
 
@@ -340,7 +334,6 @@ exports.sendCancellationEmail = async (guestEmail, details) => {
   }
 };
 
-
 exports.sendReportConfirmationEmail = async (reporterEmail, details) => {
   if (!transporter) return;
 
@@ -356,4 +349,3 @@ exports.sendReportConfirmationEmail = async (reporterEmail, details) => {
     console.error("Failed to send report confirmation:", err.message);
   }
 };
-

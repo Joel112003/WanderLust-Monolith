@@ -19,7 +19,6 @@ const FILTER_OPTIONS = [
 ];
 const CARD_DELAY_CLASSES = ['delay-0', 'delay-75', 'delay-100', 'delay-150', 'delay-200', 'delay-300'];
 
-/* ── Reject Modal ── */
 const RejectModal = ({ listing, onClose, onConfirm }) => {
   const [reason, setReason] = useState('');
   if (!listing) return null;
@@ -63,7 +62,6 @@ const RejectModal = ({ listing, onClose, onConfirm }) => {
     </div>
   );
 };
-
 
 const ListingModal = ({ listing, onClose, onApprove, onRejectClick, onFeature }) => {
   if (!listing) return null;
@@ -139,7 +137,6 @@ const ListingModal = ({ listing, onClose, onApprove, onRejectClick, onFeature })
   );
 };
 
-/* ── Listing Card ── */
 const ListingCard = ({ listing, onView, onApprove, onRejectClick, index }) => {
   const s = STATUS[listing.status] ?? STATUS.pending;
   return (
@@ -194,7 +191,6 @@ const ListingCard = ({ listing, onView, onApprove, onRejectClick, index }) => {
   );
 };
 
-/* ── Stats Bar ── */
 const StatsBar = ({ listings }) => {
   const counts  = listings.reduce((acc, l) => { acc[l.status] = (acc[l.status] || 0) + 1; return acc; }, {});
   const total   = listings.length;
@@ -215,7 +211,7 @@ const StatsBar = ({ listings }) => {
               <span className={`text-[10px] font-bold ${text}`}>{pct}%</span>
             </div>
             <p className={`text-3xl font-black ${text} mb-2`}>{count}</p>
-            {/* Mini progress */}
+            {}
             <progress
               value={pct}
               max={100}
@@ -227,7 +223,6 @@ const StatsBar = ({ listings }) => {
     </div>
   );
 };
-
 
 const ListingsManagement = () => {
   const [listings,     setListings]     = useState([]);
@@ -295,7 +290,7 @@ const ListingsManagement = () => {
 
   return (
       <div className="space-y-5 max-w-7xl mx-auto">
-        {/* Header */}
+        {}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">Listings Management</h2>
@@ -312,7 +307,7 @@ const ListingsManagement = () => {
 
         <StatsBar listings={listings} />
 
-        {/* Filters */}
+        {}
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -326,7 +321,7 @@ const ListingsManagement = () => {
           />
         </div>
 
-        {/* Grid */}
+        {}
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <Search size={28} className="text-gray-200" />

@@ -165,7 +165,7 @@ const ConversationsPage = () => {
           scrollToBottom();
         }
       } catch {
-        // best effort polling fallback
+
       }
     }, 3000);
 

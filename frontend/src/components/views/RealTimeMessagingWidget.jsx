@@ -20,7 +20,6 @@ import env from '../../config/env';
 
 const API_URL = env.API_URL;
 
-
 const RealTimeMessagingWidget = ({
   listingId,
   hostId,
@@ -315,7 +314,6 @@ const RealTimeMessagingWidget = ({
     try {
       setSending(true);
 
-      // Always use REST API to guarantee delivery regardless of socket status
       const response = await axios.post(
         `${API_URL}/messages`,
         {
@@ -330,7 +328,7 @@ const RealTimeMessagingWidget = ({
         setMessages(prev => prev.map(m =>
           m.tempId === tempId ? response.data.data : m
         ));
-        // If socket is connected, also notify via socket for real-time delivery
+
         if (isConnected) {
           sendTyping(listingId, recipientId, false);
           if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
