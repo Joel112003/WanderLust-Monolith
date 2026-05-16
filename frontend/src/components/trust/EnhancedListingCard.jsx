@@ -4,7 +4,7 @@ import { Heart, Star, MapPin, Users, Bed, Bath, Wifi, Shield, Award, CheckCircle
 import TrustBadge from '../trust/TrustBadge';
 import axios from 'axios';
 
-const API_URL = import.meta?.env?.VITE_APP_API_URL || 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_APP_API_URL || 'http://localhost:8000';
 
 const EnhancedListingCard = ({ listing }) => {
   const navigate = useNavigate();
