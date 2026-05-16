@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Heart, Star, MapPin, Users, Bed, Bath, Wifi, Shield, Award, CheckCircle } from 'lucide-react';
 import TrustBadge from '../trust/TrustBadge';
 import axios from 'axios';
+import env from '../../config/env';
 
-const API_URL = import.meta.env.VITE_APP_API_URL || 'http://localhost:8000';
+const API_URL = env.API_URL;
 
 const EnhancedListingCard = ({ listing }) => {
   const navigate = useNavigate();

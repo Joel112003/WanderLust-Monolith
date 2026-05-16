@@ -11,3 +11,20 @@ services:
         generateValue: true
       - key: NODE_ENV
         value: production
+      - key: STRIPE_SECRET
+        sync: false
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: 587
+      - key: EMAIL_USER
+        value: [EMAIL_ADDRESS]
+      - key: EMAIL_PASS
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://wanderlust-frontend.onrender.com
+      - key: FRONTEND_URL
+        value: https://wanderlust-frontend.onrender.com
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+        

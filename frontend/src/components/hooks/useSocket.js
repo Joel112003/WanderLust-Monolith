@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { io } from 'socket.io-client';
+import env from '../../config/env';
 
-const API_URL = import.meta.env.VITE_APP_API_URL || 'http://localhost:8000';
+const API_URL = env.API_URL;
+
 
 let socket = null;
 let isConnecting = false;

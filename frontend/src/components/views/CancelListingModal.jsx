@@ -4,8 +4,9 @@ import { X, AlertTriangle, Calendar, Clock, Send, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { safeGetItem } from '../../utilis/js/storage';
+import env from '../../config/env';
 
-const API_URL = import.meta.env.VITE_APP_API_URL || 'http://localhost:8000';
+const API_URL = env.API_URL;
 
 const CancelListingModal = ({
   isOpen,

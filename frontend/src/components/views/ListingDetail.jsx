@@ -17,7 +17,10 @@ import HostSection from "./HostSection";
 import RealTimeMessagingWidget from "./RealTimeMessagingWidget";
 import ShareButton from "./ShareButton";
 
-const API_URL = import.meta.env.VITE_APP_API_URL || "http://localhost:8000";
+import env from '../../config/env';
+
+const API_URL = env.API_URL;
+
 
 const HIGHLIGHTS = [
   { icon: Briefcase,     title: "Dedicated workspace", desc: "Private room with fast wifi for focused work" },

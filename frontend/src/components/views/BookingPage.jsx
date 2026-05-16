@@ -7,8 +7,9 @@ import {
   CreditCard, Loader2, AlertTriangle, ChevronDown, ChevronUp,
 } from "lucide-react";
 import { AuthContext } from "../../AuthContext";
+import env from '../../config/env';
 
-const API_URL = import.meta.env.VITE_APP_API_URL || "http://localhost:8000";
+const API_URL = env.API_URL;
 
 const loadRazorpayScript = () =>
   new Promise((resolve) => {
@@ -120,7 +121,7 @@ const BookingPage = () => {
       const { order, bookingId } = orderData;
 
       const options = {
-        key:         import.meta.env.VITE_RAZORPAY_KEY_ID,
+        key:         env.RAZORPAY_KEY,
         amount:      order.amount,
         currency:    order.currency,
         name:        "WanderLust",

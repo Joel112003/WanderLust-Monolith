@@ -16,7 +16,10 @@ import axios from 'axios';
 import { useSocket } from '../hooks/useSocket';
 import { safeGetItem } from '../../utilis/js/storage';
 
-const API_URL = import.meta.env.VITE_APP_API_URL || 'http://localhost:8000';
+import env from '../../config/env';
+
+const API_URL = env.API_URL;
+
 
 const RealTimeMessagingWidget = ({
   listingId,

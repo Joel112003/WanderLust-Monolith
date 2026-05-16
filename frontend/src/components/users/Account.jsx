@@ -2647,29 +2647,8 @@ const Account = () => {
           </div>
 {section === "bookings" && user && (
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-{alternatives.length > 0 && (
-                <button
-                  onClick={() => setAltModalOpen(true)}
-                  style={{
-                    padding: "12px 18px",
-                    background: "linear-gradient(135deg, #FF6B6B, #FF8E53)",
-                    color: "white",
-                    border: "none",
-                    borderRadius: 12,
-                    fontWeight: 600,
-                    fontSize: 13,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    boxShadow: "0 4px 12px rgba(255, 107, 107, 0.3)",
-                    animation: "pulse 2s infinite",
-                  }}
-                >
-                  <I.Home style={{ width: 16, height: 16 }} />
-                  View Alternative Bookings ({alternatives.length})
-                </button>
-              )}
+
+
               {[
                 { l: "Bookings", v: bookings.length },
                 { l: "Listings", v: listings.length },

@@ -1,7 +1,9 @@
+
 import axios from 'axios';
+import env from '../../config/env';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_APP_API_URL || 'http://localhost:8000',
+  baseURL: env.API_URL,
 });
 
 api.interceptors.request.use((cfg) => {
