@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 * {
   box-sizing: border-box;
 }
@@ -6,8 +10,8 @@
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-strong: #ffffff;
-  --text: #dc2626;
-  --text-muted: #b91c1c;
+  --text: #111827;
+  --text-muted: #6b7280;
   --border: #e5e7eb;
   --accent: #b91c1c;
   --accent-hover: #991b1b;

@@ -216,14 +216,15 @@ const DateField = ({ label, value, onChange, disabledDays, minDate, align = "sta
               showOutsideDays
               fixedWeeks
               classNames={{
-                caption_label:    "text-zinc-900 text-sm font-semibold",
-                nav_button:       "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition-colors",
-                day:              "text-zinc-800 text-[13px] rounded-full hover:bg-zinc-100 transition-colors",
-                day_today:        "font-bold text-zinc-700 border border-zinc-400 rounded-full bg-transparent",
-                day_outside:      "opacity-30 text-zinc-400",
-                day_disabled:     "text-zinc-300 opacity-50 cursor-not-allowed",
-                day_selected:     "!bg-zinc-900 !text-white rounded-full font-bold",
-                head_cell:        "text-zinc-400 text-[11px] font-medium uppercase",
+                month_caption:    "text-zinc-900 text-sm font-semibold px-1",
+                button_previous:  "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition-colors",
+                button_next:      "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition-colors",
+                day:              "text-zinc-800 text-[13px]",
+                today:            "font-bold !text-zinc-700 border border-zinc-400 rounded-full",
+                outside:          "opacity-30 text-zinc-400",
+                disabled:         "text-zinc-300 opacity-50 cursor-not-allowed",
+                selected:         "!bg-zinc-900 !text-white rounded-full font-bold",
+                weekday:          "text-zinc-400 text-[11px] font-medium uppercase",
               }}
               modifiersStyles={{
                 selected: {
