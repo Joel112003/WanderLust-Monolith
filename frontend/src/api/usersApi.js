@@ -10,4 +10,3 @@ export const usersApi = {
   report: (data) => apiClient.post('/reports', data),
 };
 
-export default usersApi;

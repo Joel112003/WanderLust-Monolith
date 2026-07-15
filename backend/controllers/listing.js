@@ -30,12 +30,27 @@ const geocodeLocation = async (location, country) => {
 
 exports.getAllListings = async (req, res, next) => {
   try {
-    const listings = await Listing.find({ status: "approved" })
-      .sort({ createdAt: -1 })
-      .lean();
-    res
-      .status(200)
-      .json({ success: true, count: listings.length, data: listings });
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
+    const skip = (page - 1) * limit;
+
+    const [listings, total] = await Promise.all([
+      Listing.find({ status: "approved" })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Listing.countDocuments({ status: "approved" }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      count: listings.length,
+      total,
+      page,
+      pages: Math.ceil(total / limit),
+      data: listings,
+    });
   } catch (error) {
     next(error);
   }
@@ -155,14 +170,16 @@ exports.createListing = async (req, res, next) => {
       beds: Number(beds),
       baths: Number(baths),
 
-      pricing: req.body.pricing ? JSON.parse(req.body.pricing) : {
-        basePrice: Number(price),
-        finalPrice: Number(price),
-        platformFee: 0,
-        taxAmount: 0,
-        cleaningFee: 0,
-        isAllInclusive: true
-      },
+      pricing: (() => {
+        if (!req.body.pricing) {
+          return { basePrice: Number(price), finalPrice: Number(price), platformFee: 0, taxAmount: 0, cleaningFee: 0, isAllInclusive: true };
+        }
+        try {
+          return JSON.parse(req.body.pricing);
+        } catch {
+          return { basePrice: Number(price), finalPrice: Number(price), platformFee: 0, taxAmount: 0, cleaningFee: 0, isAllInclusive: true };
+        }
+      })(),
 
       unavailableDates: JSON.parse(req.body.unavailableDates || "[]"),
 

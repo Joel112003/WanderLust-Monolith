@@ -5,4 +5,3 @@ export const reviewsApi = {
   remove: (listingId, reviewId) => apiClient.delete(`/listings/${listingId}/reviews/${reviewId}`),
 };
 
-export default reviewsApi;

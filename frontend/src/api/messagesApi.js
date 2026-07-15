@@ -14,4 +14,3 @@ export const messagesApi = {
   remove: (messageId) => apiClient.delete(`${BASE}/${messageId}`),
 };
 
-export default messagesApi;

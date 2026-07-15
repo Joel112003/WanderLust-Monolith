@@ -8,4 +8,3 @@ export const notificationsApi = {
   markAllRead: () => apiClient.put(`${BASE}/mark-all-read`, {}),
 };
 
-export default notificationsApi;

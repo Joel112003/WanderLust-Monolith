@@ -1,6 +1,7 @@
 const express = require("express");
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Listing = require("../models/listing");
 const { verifyToken } = require("../middleware");
@@ -25,26 +26,31 @@ router.post("/create-order", verifyToken, async (req, res) => {
     return res.status(400).json({ success: false, message: "checkOut must be after checkIn" });
   }
 
+  const session = await mongoose.startSession();
+  session.startTransaction();
   try {
-
-    const listing = await Listing.findById(listingId);
+    const listing = await Listing.findById(listingId).session(session);
     if (!listing) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(404).json({ success: false, message: "Listing not found" });
     }
 
+    // Conflict check inside transaction — atomically prevents double-booking
     const conflictingBookings = await Booking.find({
       listing: listingId,
       status: { $in: ['pending', 'paid', 'confirmed'] },
       $or: [
-
         {
           checkIn: { $lt: checkOutDate },
           checkOut: { $gt: checkInDate }
         }
       ]
-    });
+    }).session(session);
 
     if (conflictingBookings.length > 0) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(400).json({
         success: false,
         message: 'These dates are already booked. Please select different dates.',
@@ -69,7 +75,7 @@ router.post("/create-order", verifyToken, async (req, res) => {
       },
     });
 
-    const booking = await Booking.create({
+    const booking = new Booking({
       listing: listingId,
       user: req.user._id,
       checkIn: checkInDate,
@@ -81,6 +87,10 @@ router.post("/create-order", verifyToken, async (req, res) => {
       razorpay_order_id: razorpayOrder.id,
       status: "pending",
     });
+    await booking.save({ session });
+
+    await session.commitTransaction();
+    session.endSession();
 
     res.json({
       success: true,
@@ -89,6 +99,8 @@ router.post("/create-order", verifyToken, async (req, res) => {
       breakdown: { nights, pricePerNight, totalAmount },
     });
   } catch (err) {
+    await session.abortTransaction();
+    session.endSession();
     console.error("create-order error:", err);
     res.status(500).json({ success: false, message: err.message });
   }

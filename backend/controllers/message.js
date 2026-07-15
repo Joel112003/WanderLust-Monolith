@@ -132,6 +132,9 @@ exports.getConversations = async (req, res) => {
   try {
     const userId = req.user._id;
 
+    // NOTE: This fetches the most recent 500 messages to build the conversation list.
+    // For large-scale use, replace with a MongoDB $group aggregation that gets only
+    // the latest message per (listing, otherUser) pair without loading all messages.
     const messages = await Message.find({
       $or: [
         { sender: userId },
@@ -141,7 +144,8 @@ exports.getConversations = async (req, res) => {
       .populate('sender', 'username email')
       .populate('recipient', 'username email')
       .populate('listing', 'title image location owner')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(500);
 
     const conversationsMap = new Map();
 

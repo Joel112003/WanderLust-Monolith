@@ -12,7 +12,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useSocket } from "../hooks/useSocket";
-import { getCurrentUserId } from "../../utilis/js/storage";
+import { getCurrentUserId } from "../../utils/storage";
 import userApi, { getAuthToken } from "../lib/userApi";
 
 const ConversationsPage = () => {

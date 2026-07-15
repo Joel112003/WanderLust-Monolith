@@ -6,7 +6,7 @@ import {
   ArrowLeft, CalendarDays, Users, ShieldCheck,
   CreditCard, Loader2, AlertTriangle, ChevronDown, ChevronUp,
 } from "lucide-react";
-import { AuthContext } from "../../AuthContext";
+import { AuthContext } from "../../context/AuthContext";
 import env from '../../config/env';
 
 const API_URL = env.API_URL;

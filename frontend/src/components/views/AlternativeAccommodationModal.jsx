@@ -13,11 +13,11 @@ import {
   Check,
   Loader2
 } from 'lucide-react';
-import { formatPrice, getListingImage } from '../../utilis/js/formatters';
+import { formatPrice, getListingImage } from '../../utils/formatters';
 import {
   respondToAlternative,
   calculateSimilarityScore
-} from '../../utilis/js/rebookingService';
+} from '../../utils/rebookingService';
 import toast from 'react-hot-toast';
 
 const AlternativeAccommodationModal = ({

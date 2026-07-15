@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AuthContext } from "../../AuthContext";
+import { AuthContext } from "../../context/AuthContext";
 import NotificationDropdown from "./NotificationDropdown";
 import MessageDropdown from "./MessageDropdown";
 import toast from "react-hot-toast";
@@ -10,9 +10,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
   const navigate = useNavigate();
-  const { logout } = useContext(AuthContext) || {};
-
-  const isAuthenticated = !!localStorage.getItem("authToken");
+  const { logout, isAuthenticated } = useContext(AuthContext) || {};
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

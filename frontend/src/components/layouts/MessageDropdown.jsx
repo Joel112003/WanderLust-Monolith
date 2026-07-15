@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSocket } from "../hooks/useSocket";
-import { getCurrentUserId, safeGetItem } from "../../utilis/js/storage";
+import { getCurrentUserId, safeGetItem } from "../../utils/storage";
 import userApi from "../lib/userApi";
 
 const MessageDropdown = () => {

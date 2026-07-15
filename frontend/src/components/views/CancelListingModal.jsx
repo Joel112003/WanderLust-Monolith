@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, AlertTriangle, Calendar, Clock, Send, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { safeGetItem } from '../../utilis/js/storage';
+import { safeGetItem } from '../../utils/storage';
 import env from '../../config/env';
 
 const API_URL = env.API_URL;

@@ -2,8 +2,10 @@ const express = require('express');
 const router = express.Router();
 const Booking = require('../models/Booking');
 const Listing = require('../models/listing');
+const User = require('../models/user');
 const notificationController = require('../controllers/notification');
 const { isLoggedIn } = require('../middleware');
+const mongoose = require('mongoose');
 
 router.get('/listing/:listingId', async (req, res, next) => {
   try {
@@ -26,35 +28,43 @@ router.get('/listing/:listingId', async (req, res, next) => {
 router.use(isLoggedIn);
 
 router.post('/', async (req, res, next) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
   try {
     const { listingId, checkIn, checkOut, guests } = req.body;
     const userId = req.user._id;
 
     if (new Date(checkIn) >= new Date(checkOut)) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(400).json({ error: 'Check-out date must be after check-in date' });
     }
 
-    const listing = await Listing.findById(listingId);
+    const listing = await Listing.findById(listingId).session(session);
     if (!listing) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(404).json({ error: 'Listing not found' });
     }
 
     const checkInDate = new Date(checkIn);
     const checkOutDate = new Date(checkOut);
 
+    // Conflict check is inside the transaction — atomically prevents double-booking
     const conflictingBookings = await Booking.find({
       listing: listingId,
       status: { $in: ['pending', 'paid', 'confirmed'] },
       $or: [
-
         {
           checkIn: { $lt: checkOutDate },
           checkOut: { $gt: checkInDate }
         }
       ]
-    });
+    }).session(session);
 
     if (conflictingBookings.length > 0) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(400).json({
         error: 'This listing is already booked for the selected dates',
         conflictingDates: conflictingBookings.map(booking => ({
@@ -81,11 +91,12 @@ router.post('/', async (req, res, next) => {
       status: 'confirmed'
     });
 
-    const savedBooking = await newBooking.save();
+    const savedBooking = await newBooking.save({ session });
+    await session.commitTransaction();
+    session.endSession();
 
     const listingWithOwner = await Listing.findById(listingId).populate('owner', 'username');
-
-    const bookingUser = await require('../models/user').findById(userId);
+    const bookingUser = await User.findById(userId);
     const bookingUsername = bookingUser ? bookingUser.username : 'A user';
 
     await notificationController.createNotification({
@@ -114,6 +125,8 @@ router.post('/', async (req, res, next) => {
     });
 
   } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
     next(error);
   }
 });

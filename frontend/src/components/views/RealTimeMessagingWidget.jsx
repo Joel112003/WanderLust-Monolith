@@ -14,7 +14,7 @@ import {
 import toast from 'react-hot-toast';
 import axios from 'axios';
 import { useSocket } from '../hooks/useSocket';
-import { safeGetItem } from '../../utilis/js/storage';
+import { safeGetItem } from '../../utils/storage';
 
 import env from '../../config/env';
 

@@ -43,16 +43,32 @@ const ScrollToTop = () => {
   return null;
 };
 
-const App = () => {
-  const loadingFallback = (
-    <div className="flex min-h-[40vh] items-center justify-center text-red-600">
-      Loading...
-    </div>
-  );
+const PageSpinner = () => (
+  <div style={{
+    display: 'flex', flexDirection: 'column',
+    alignItems: 'center', justifyContent: 'center',
+    minHeight: '40vh', gap: '16px',
+  }}>
+    <div style={{
+      width: '40px', height: '40px',
+      border: '2px solid var(--border)',
+      borderTop: '2px solid var(--accent)',
+      borderRadius: '50%',
+      animation: 'wl-spin 0.8s linear infinite',
+    }} />
+    <style>{`@keyframes wl-spin { to { transform: rotate(360deg); } }`}</style>
+    <span style={{
+      fontFamily: 'var(--font-display)', fontSize: '1.1rem',
+      color: 'var(--text-muted)', letterSpacing: '0.04em',
+    }}>
+      WanderLust
+    </span>
+  </div>
+);
 
+const App = () => {
   const PublicPage = ({ children }) => (
     <div className="wl-page-shell">
-      <div className="wl-page-grain" />
       <div className="wl-page-content">{children}</div>
     </div>
   );
@@ -80,7 +96,7 @@ const App = () => {
         <Route path="*"        element={<Navbar />} />
       </Routes>
 
-      <Suspense fallback={loadingFallback}>
+      <Suspense fallback={<PageSpinner />}>
         <Routes>
           <Route path="/"                      element={<PublicPage><Listings /></PublicPage>} />
           <Route path="/listings"              element={<PublicPage><Listings /></PublicPage>} />

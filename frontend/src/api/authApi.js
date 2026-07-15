@@ -10,4 +10,3 @@ export const authApi = {
   googleAuth: () => apiClient.get('/auth/google'),
 };
 
-export default authApi;
