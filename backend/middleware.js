@@ -1,10 +1,13 @@
 const jwt = require('jsonwebtoken');
+
 const User = require('./models/user');
 const Listing = require('./models/listing');
+const BlacklistedToken = require('./models/token');
 
+const JWT_ALGORITHMS = ['HS256'];
 
 const generateToken = (user) =>
-  jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
 
 const _verifyBearer = async (req, res, next) => {
   try {
@@ -12,12 +15,20 @@ const _verifyBearer = async (req, res, next) => {
     if (!auth?.startsWith('Bearer '))
       return res.status(401).json({ success: false, message: 'No authorization token found' });
 
-    const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET);
+    const rawToken = auth.split(' ')[1];
+
+    // Check if the token has been revoked (e.g. after logout)
+    const isBlacklisted = await BlacklistedToken.findOne({ token: rawToken });
+    if (isBlacklisted)
+      return res.status(401).json({ success: false, message: 'Token has been revoked. Please login again.' });
+
+    const decoded = jwt.verify(rawToken, process.env.JWT_SECRET, { algorithms: JWT_ALGORITHMS });
     const user = await User.findById(decoded.id).select('-password');
     if (!user)
       return res.status(401).json({ success: false, message: 'User not found or token is invalid' });
 
     req.user = user;
+    req.token = rawToken;
     next();
   } catch (err) {
     if (err.name === 'TokenExpiredError')
@@ -63,7 +74,7 @@ const adminAuth = async (req, res, next) => {
     if (!token)
       return res.status(401).json({ message: 'No token, authorization denied' });
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: JWT_ALGORITHMS });
     const user = await User.findOne({ _id: decoded.id, isAdmin: true });
     if (!user)
       return res.status(403).json({ message: 'Admin access required' });

@@ -96,4 +96,11 @@ const bookingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index for conflict detection queries (booking.js and payment.js overlap check)
+bookingSchema.index({ listing: 1, status: 1, checkIn: 1, checkOut: 1 });
+// Index for user's booking list (my-bookings)
+bookingSchema.index({ user: 1, createdAt: -1 });
+// Index for owner listing bookings lookup
+bookingSchema.index({ listing: 1, createdAt: -1 });
+
 module.exports = mongoose.model("Booking", bookingSchema);

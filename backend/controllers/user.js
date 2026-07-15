@@ -1,6 +1,7 @@
 const User = require("../models/user");
 const passport = require("passport");
 const { generateToken } = require("../middleware");
+const BlacklistedToken = require("../models/token");
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -116,6 +117,16 @@ exports.Login = async (req, res, next) => {
 };
 
 exports.Logout = (req, res) => {
+  // Blacklist the JWT so it can't be reused after logout
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.split(' ')[1];
+    BlacklistedToken.create({ token }).catch((err) => {
+      // Duplicate key (already blacklisted) is fine; log other errors
+      if (err.code !== 11000) console.error('Token blacklist error:', err);
+    });
+  }
+
   req.logout(function(err) {
     if (err) {
       return res.status(500).json({

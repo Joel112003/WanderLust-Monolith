@@ -9,22 +9,23 @@ const emailService = require('../services/emailService');
 
 const getDashboardStats = async (req, res) => {
   try {
-    const stats = {
-      totalUsers: await User.countDocuments(),
-      totalListings: await Listing.countDocuments(),
-      totalReviews: await Review.countDocuments(),
-      pendingListings: await Listing.countDocuments({ status: 'pending' }),
-      recentUsers: await User.find()
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .select('-password'),
-      recentListings: await Listing.find()
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .populate('owner', 'username')
-    };
+    const [
+      totalUsers,
+      totalListings,
+      totalReviews,
+      pendingListings,
+      recentUsers,
+      recentListings
+    ] = await Promise.all([
+      User.countDocuments(),
+      Listing.countDocuments(),
+      Review.countDocuments(),
+      Listing.countDocuments({ status: 'pending' }),
+      User.find().sort({ createdAt: -1 }).limit(5).select('-password'),
+      Listing.find().sort({ createdAt: -1 }).limit(5).populate('owner', 'username')
+    ]);
 
-    res.json(stats);
+    res.json({ totalUsers, totalListings, totalReviews, pendingListings, recentUsers, recentListings });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
@@ -135,10 +136,11 @@ const getAllUsers = async (req, res) => {
 
 const updateUserRole = async (req, res) => {
   try {
-    const { isAdmin } = req.body;
+    // Explicitly cast to Boolean to prevent mass-assignment of other fields
+    const isAdminValue = Boolean(req.body.isAdmin);
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      { isAdmin },
+      { isAdmin: isAdminValue },
       { new: true }
     ).select('-password');
 
@@ -184,15 +186,24 @@ const approveReview = async (req, res) => {
 };
 
 const deleteListing = async (req, res) => {
+  const mongoose = require('mongoose');
+  const session = await mongoose.startSession();
+  session.startTransaction();
   try {
-    const listing = await Listing.findByIdAndDelete(req.params.id);
+    const listing = await Listing.findByIdAndDelete(req.params.id).session(session);
     if (!listing) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(404).json({ message: 'Listing not found' });
     }
 
-    await Review.deleteMany({ listing: req.params.id });
+    await Review.deleteMany({ listing: req.params.id }).session(session);
+    await session.commitTransaction();
+    session.endSession();
     res.json({ message: 'Listing deleted successfully' });
   } catch (err) {
+    await session.abortTransaction();
+    session.endSession();
     console.error('Delete listing error:', err);
     res.status(500).json({ message: 'Server error' });
   }
@@ -238,49 +249,36 @@ const adminLogin = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({
-      email,
-      username
+    const user = await User.findOne({ email, username });
+
+    // Always verify password first — never reveal whether the account exists
+    // or has admin privileges before a correct password is provided.
+    if (!user) {
+      return res.status(401).json({ success: false, message: "Invalid credentials" });
+    }
+
+    // Use promisified authenticate to properly handle callback-style API
+    const authenticatedUser = await new Promise((resolve, reject) => {
+      user.authenticate(password, (err, authUser, passwordError) => {
+        if (err) return reject(err);
+        resolve(authUser); // false if password is wrong
+      });
     });
 
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid credentials"
-      });
+    if (!authenticatedUser) {
+      return res.status(401).json({ success: false, message: "Invalid credentials" });
     }
 
+    // Password is correct — now check admin privilege
     if (!user.isAdmin) {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied. Admin privileges required."
-      });
-    }
-
-    const isValid = await user.authenticate(password);
-
-    if (!isValid) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid credentials"
-      });
-    }
-
-    if (!process.env.JWT_SECRET) {
-      console.error('JWT_SECRET is not defined in environment variables');
-      return res.status(500).json({
-        success: false,
-        message: "Server configuration error"
-      });
+      // Return 401 (not 403) so we don't leak which accounts are admins
+      return res.status(401).json({ success: false, message: "Invalid credentials" });
     }
 
     const token = jwt.sign(
-      {
-        id: user._id,
-        isAdmin: user.isAdmin
-      },
+      { id: user._id, isAdmin: user.isAdmin },
       process.env.JWT_SECRET,
-      { expiresIn: '24h' }
+      { algorithm: 'HS256', expiresIn: '24h' }
     );
 
     res.json({

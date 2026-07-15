@@ -13,7 +13,7 @@ const allowedOrigins = [
 const isAllowedOrigin = (origin) => {
   if (!origin) return true;
   const normalized = normalizeOrigin(origin);
-  return allowedOrigins.includes(normalized) || /\.vercel\.app$/.test(normalized);
+  return allowedOrigins.includes(normalized);
 };
 
 const corsOptions = {

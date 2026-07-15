@@ -11,8 +11,19 @@ const { initializeMessageSocket } = require("./socket/messageSocket");
 const { connectDatabase } = require("./config/database");
 const { cors, corsOptions, socketCorsOptions } = require("./config/cors");
 const { registerRoutes } = require("./routes");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+
+// Fail fast if critical secrets are missing
+if (!process.env.SESSION_SECRET) {
+  console.error("❌ SESSION_SECRET is not set. Refusing to start.");
+  process.exit(1);
+}
 
 const app = express();
+
+// Security headers
+app.use(helmet());
 
 app.use(cors(corsOptions));
 app.options("*", cors(corsOptions));
@@ -24,7 +35,7 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
 
 app.use(session({
-  secret: process.env.JWT_SECRET || "fallback-secret",
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({ mongoUrl: process.env.ATLAS_DB, touchAfter: 24 * 3600 }),
@@ -38,6 +49,18 @@ app.use(session({
 
 app.use(passport.initialize());
 app.use(passport.session());
+
+// Rate limiting — auth endpoints only (brute-force protection)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many attempts, please try again in 15 minutes." },
+});
+app.use("/api/users/login", authLimiter);
+app.use("/api/users/signup", authLimiter);
+app.use("/api/admin/login", authLimiter);
 
 registerRoutes(app);
 
