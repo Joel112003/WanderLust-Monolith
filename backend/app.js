@@ -22,8 +22,12 @@ if (!process.env.SESSION_SECRET) {
 
 const app = express();
 
-// Security headers
-app.use(helmet());
+// Security headers — disable HSTS in dev (HSTS over HTTP causes ERR_CONNECTION_RESET)
+app.use(helmet({
+  hsts: process.env.NODE_ENV === 'production'
+    ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+    : false,
+}));
 
 app.use(cors(corsOptions));
 app.options("*", cors(corsOptions));

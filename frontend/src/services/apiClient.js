@@ -50,12 +50,14 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Retry on 5xx (up to 3 attempts with exponential backoff)
+    // Retry on 5xx / network errors — GET and HEAD only (safe + idempotent)
     config._retryCount = config._retryCount ?? 0;
+    const method = (config.method || 'get').toLowerCase();
+    const isIdempotent = method === 'get' || method === 'head';
     const isServerError = response?.status >= 500;
     const isNetworkError = !response && error.code !== 'ECONNABORTED';
 
-    if ((isServerError || isNetworkError) && config._retryCount < 3) {
+    if (isIdempotent && (isServerError || isNetworkError) && config._retryCount < 3) {
       config._retryCount += 1;
       await sleep(Math.pow(2, config._retryCount) * 500); // 1s, 2s, 4s
       return apiClient(config);
