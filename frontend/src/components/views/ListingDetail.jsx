@@ -535,7 +535,7 @@ const ListingDetail = () => {
     if (!token) return;
     (async () => {
       try {
-        const res    = await fetch(`${API_URL}/users/me`, { headers: { Authorization: `Bearer ${token}` } });
+        const res    = await fetch(`${API_URL}/auth/profile`, { headers: { Authorization: `Bearer ${token}` } });
         const result = await res.json();
         if (result.success && result.data && listing.owner)
           setIsOwner(result.data._id === listing.owner._id);

@@ -75,7 +75,7 @@ export const AuthProvider = ({ children }) => {
     setError(null);
     setIsLoading(true);
     try {
-      const { data } = await apiClient.post("/users/login", { email, password });
+      const { data } = await apiClient.post("/auth/login", { email, password });
       const { token: authToken, user: userData } = data;
       if (!authToken) throw new Error("No token received");
       persistSession(authToken, userData);
@@ -93,7 +93,7 @@ export const AuthProvider = ({ children }) => {
     setError(null);
     setIsLoading(true);
     try {
-      const { data } = await apiClient.post("/users/signup", userData);
+      const { data } = await apiClient.post("/auth/signup", userData);
       const { token: authToken, user: responseUser } = data;
       if (!authToken) throw new Error("No token received");
       persistSession(authToken, responseUser);
@@ -109,7 +109,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(async () => {
     try {
-      if (token) await apiClient.post("/users/logout");
+      if (token) await apiClient.post("/auth/logout");
     } catch {
       // Logout API failure is non-critical — always clear local session
     } finally {
@@ -119,7 +119,7 @@ export const AuthProvider = ({ children }) => {
 
   const fetchUserProfile = useCallback(async () => {
     try {
-      const { data } = await apiClient.get("/users/me");
+      const { data } = await apiClient.get("/auth/profile");
       const userData = data.user || data.data || data;
       setUser(userData);
       safeSetItem("user", userData);

@@ -1,12 +1,11 @@
 import apiClient from '../services/apiClient';
 
 export const authApi = {
-  signup: (data) => apiClient.post('/users/signup', data),
-  login: (data) => apiClient.post('/users/login', data),
-  logout: () => apiClient.post('/users/logout'),
-  getMe: () => apiClient.get('/users/me'),
-  updateProfile: (data) => apiClient.put('/users/profile', data),
-  getHost: (id) => apiClient.get(`/users/${id}`),
-  googleAuth: () => apiClient.get('/auth/google'),
+  signup:        (data) => apiClient.post('/auth/signup', data),
+  login:         (data) => apiClient.post('/auth/login', data),
+  logout:        ()     => apiClient.post('/auth/logout'),
+  getMe:         ()     => apiClient.get('/auth/profile'),
+  updateProfile: (data) => apiClient.put('/auth/profile-update', data),
+  getHost:       (id)   => apiClient.get(`/auth/host/${id}`),
+  googleAuth:    ()     => apiClient.get('/auth/google'),
 };
-
