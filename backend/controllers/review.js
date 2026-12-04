@@ -1,5 +1,6 @@
 const Review = require("../models/review");
 const Listing = require("../models/listing");
+const Booking = require("../models/Booking");
 const mongoose = require("mongoose");
 
 const validateReviewInput = (data) => {
@@ -107,11 +108,26 @@ module.exports.addReview = async (req, res) => {
       });
     }
 
+    // Only guests who actually stayed may review: same rule as the verified-review flow in controllers/trust.js.
+    const stay = await Booking.findOne({
+      user: req.user._id,
+      listing: listingId,
+      status: { $in: ["paid", "confirmed", "completed"] },
+      checkOut: { $lte: new Date() },
+    }).sort({ checkOut: -1 });
+    if (!stay) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only review a place after your stay there has ended",
+      });
+    }
+
     const newReview = new Review({
       comment: req.body.comment,
       rating: req.body.rating,
       author: req.user._id,
       listing: listingId,
+      booking: stay._id,
       authorName: req.user.username,
 
     });
