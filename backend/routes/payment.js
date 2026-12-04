@@ -7,10 +7,11 @@ const Listing = require("../models/listing");
 const { verifyToken } = require("../middleware");
 const router = express.Router();
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+// Created on demand so a missing key disables payments instead of crashing the whole server.
+const getRazorpay = () =>
+  process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+    ? new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET })
+    : null;
 
 router.post("/create-order", verifyToken, async (req, res) => {
   const { listingId, checkIn, checkOut, guests } = req.body;
@@ -24,6 +25,11 @@ router.post("/create-order", verifyToken, async (req, res) => {
 
   if (checkInDate >= checkOutDate) {
     return res.status(400).json({ success: false, message: "checkOut must be after checkIn" });
+  }
+
+  const razorpay = getRazorpay();
+  if (!razorpay) {
+    return res.status(503).json({ success: false, message: "Payments are not configured on this server" });
   }
 
   const session = await mongoose.startSession();

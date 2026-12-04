@@ -38,7 +38,7 @@ passport.use(new LocalStrategy(
         if (err) return done(err);
         if (!authenticatedUser) {
 
-          return done(null, false, { message: passwordError || 'Incorrect email or password' });
+          return done(null, false, { message: passwordError?.message || 'Incorrect email or password' });
         }
 
         return done(null, authenticatedUser);

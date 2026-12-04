@@ -14,7 +14,8 @@ const dbUrl = process.env.ATLAS_DB ;
 
 const ADMIN_USERNAME = process.env.SEED_ADMIN_USERNAME || "admin";
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@wanderlust.com";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "admin123";
+// No fixed default: a known admin password is a security hole. The generated one is printed after seeding.
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || `Wl${require('crypto').randomBytes(9).toString('hex')}9`;
 const RESET_ADMIN_PASSWORD = process.env.SEED_RESET_ADMIN_PASSWORD === 'true';
 const PROMOTE_EXISTING_USER = process.env.SEED_PROMOTE_EXISTING_USER === 'true';
 

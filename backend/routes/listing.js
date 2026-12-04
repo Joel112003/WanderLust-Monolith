@@ -6,6 +6,12 @@ const { storage } = require("../cloudConfig");
 const { isLoggedIn, isAdmin } = require("../middleware");
 const upload = multer({ storage });
 const Listing = require("../models/listing");
+const mongoose = require("mongoose");
+
+// A malformed id can't match any listing: answer 404 instead of letting Mongoose throw a CastError (500).
+router.param("id", (req, res, next, id) =>
+  mongoose.isValidObjectId(id) ? next() : res.status(404).json({ success: false, message: "Listing not found" })
+);
 
 router.get("/",        listingController.getAllListings);
 router.get("/search",  listingController.searchListings);

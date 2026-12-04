@@ -85,9 +85,9 @@ router.post('/', async (req, res, next) => {
       checkIn: checkInDate,
       checkOut: checkOutDate,
       guests,
-      subtotal,
-      taxes,
-      total,
+      nights,
+      pricePerNight: listing.price,
+      totalAmount: total,
       status: 'confirmed'
     });
 
