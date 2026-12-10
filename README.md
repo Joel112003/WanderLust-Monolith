@@ -1,6 +1,6 @@
 #                                                       🏡 WanderLust
 
-A full-stack travel accommodation platform where hosts can list their properties and travelers can discover, book, and review unique stays around the world. Think of it as a simplified Airbnb — built from scratch with real payments, real-time messaging, and an admin dashboard.
+A full-stack travel accommodation platform where hosts can list their properties and travelers can discover, book, and review unique stays around the world. Think of it as a simplified Airbnb — built from scratch with real payments, real-time messaging, and an admin dashboard
 
 
 ![Node.js](https://img.shields.io/badge/Node.js-v20.15-339933?logo=nodedotjs&logoColor=white)
